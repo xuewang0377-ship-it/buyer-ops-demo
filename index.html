@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>买手运营工作台 · Demo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--red:#ff2442;--rl:#fff0f2;--rm:#ffccd3;--green:#00b96b;--orange:#fa8c16;--blue:#1677ff;--bg:#f4f5f7;--border:#e8e8ec;--t1:#1a1a1a;--t2:#595959;--t3:#8c8c8c;--w:#fff;--sh:0 2px 12px rgba(0,0,0,.08);--r:12px;--rs:8px}
+body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:14px;color:var(--t1)}
+.hd{background:var(--w);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:200;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.hd-logo{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.hd-dot{width:8px;height:8px;background:var(--red);border-radius:50%}
+.hd-right{display:flex;align-items:center;gap:12px}
+.hd-user{background:var(--rl);color:var(--red);padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600}
+.hd-time{font-size:12px;color:var(--t3)}
+.demo-badge{background:#fff7e6;color:#d46b08;border:1px solid #ffd591;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.rbtn{border:1px solid var(--border);background:var(--w);border-radius:var(--rs);padding:5px 14px;font-size:13px;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s}
+.rbtn:hover{border-color:var(--red);color:var(--red)}
+.nav{background:var(--w);border-bottom:1px solid var(--border);padding:0 24px;display:flex}
+.ntab{padding:13px 18px;font-size:14px;font-weight:500;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.ntab:hover{color:var(--t1)}
+.ntab.active{color:var(--red);border-bottom-color:var(--red)}
+.pg{padding:20px 24px;max-width:1440px;margin:0 auto}
+.sec{display:none}.sec.active{display:block}
+.krow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--w);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.klb{font-size:12px;color:var(--t3);margin-bottom:8px}
+.kval{font-size:28px;font-weight:700;line-height:1;margin-bottom:5px}
+.kval.red{color:var(--red)}.kval.green{color:var(--green)}.kval.orange{color:var(--orange)}
+.ksub{font-size:11px;color:var(--t3)}
+.card{background:var(--w);border-radius:var(--r);padding:20px 24px;box-shadow:var(--sh);margin-bottom:20px}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:15px;font-weight:600}
+.charts-row{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:20px}
+.chart-card{background:var(--w);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.chart-title{font-size:14px;font-weight:600;margin-bottom:14px}
+.chart-wrap{position:relative;height:200px}
+.lists-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.list-card{background:var(--w);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.list-title{font-size:14px;font-weight:600;margin-bottom:12px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f5f5f7}
+.li:last-child{border:none}
+.li-rank{width:22px;height:22px;border-radius:50%;background:var(--bg);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--t3)}
+.li-rank.top{background:var(--red);color:#fff}
+.li-name{flex:1;font-size:13px;font-weight:500}
+.li-val{font-size:13px;font-weight:700;color:var(--t1)}
+.li-sub{font-size:11px;color:var(--t3)}
+.fbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:var(--w);border-radius:var(--r);margin-bottom:14px;box-shadow:var(--sh)}
+.fbar label{font-size:13px;color:var(--t2);white-space:nowrap}
+.fbar input,.fbar select{border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:13px;color:var(--t1);background:var(--w);outline:none}
+.fbar input:focus,.fbar select:focus{border-color:var(--red)}
+.twrap{background:var(--w);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.thead2{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.ttitle{font-size:14px;font-weight:600}
+.ttotal{font-size:12px;color:var(--t3)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 12px;background:#f8f9fa;text-align:left;color:var(--t2);font-weight:600;white-space:nowrap;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid #f5f5f7;vertical-align:middle}
+tr:last-child td{border:none}
+tr:hover td{background:#fafafa}
+.buyer-cell{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--rl);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;overflow:hidden}
+.bname{font-weight:600;font-size:13px}
+.bind{font-size:11px;color:var(--t3)}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-green{background:#f0fdf4;color:#15803d}
+.badge-blue{background:#eff6ff;color:#1d4ed8}
+.badge-gray{background:#f3f4f6;color:#6b7280}
+.badge-orange{background:#fff7ed;color:#c2410c}
+.badge-red{background:#fef2f2;color:#dc2626}
+.badge-purple{background:#f5f3ff;color:#7c3aed}
+.bwrap{display:flex;align-items:center;gap:6px}
+.mbar{width:60px;height:6px;border-radius:3px;background:#f0f0f0;overflow:hidden}
+.mfill{height:100%;border-radius:3px}
+.bpct{font-size:12px;color:var(--t2)}
+.btn{border:none;border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn-sm{padding:4px 10px;font-size:12px}
+.btn-il{background:#fff0f2;color:var(--red);border:1px solid #ffccd3}
+.btn-il:hover{background:var(--red);color:#fff}
+.btn-in{background:#e6f4ff;color:var(--blue);border:1px solid #91caff}
+.btn-in:hover{background:var(--blue);color:#fff}
+.btn-out{background:var(--w);color:var(--t2);border:1px solid var(--border)}
+.btn-out:hover{border-color:var(--red);color:var(--red)}
+.pbar-wrap{margin-bottom:14px}
+.pitem{margin-bottom:12px}
+.plb{display:flex;justify-content:space-between;margin-bottom:5px}
+.pname{font-size:13px;color:var(--t2)}
+.ppct{font-size:13px;font-weight:700}
+.pbg{height:8px;border-radius:4px;background:#f0f0f0;overflow:hidden;margin-bottom:4px}
+.pfill{height:100%;border-radius:4px;transition:width .6s}
+.pnums{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.perf-krow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.perf-kpi{background:#f8f9fa;border-radius:10px;padding:14px 16px}
+.perf-klb{font-size:12px;color:var(--t3);margin-bottom:6px}
+.perf-kval{font-size:22px;font-weight:700}
+.perf-kval.red{color:var(--red)}.perf-kval.green{color:var(--green)}
+.perf-ksub{font-size:11px;color:var(--t3);margin-top:3px}
+.invest-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.invest-yes{background:#f0fdf4;color:#15803d}
+.invest-no{background:#f9fafb;color:#9ca3af}
+.note-invest-info{font-size:11px;color:#065f46}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center}
+.modal-box{background:#fff;border-radius:14px;padding:24px 28px;width:480px;max-width:94vw;box-shadow:0 8px 40px rgba(0,0,0,.18)}
+.pagi{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--border)}
+.pgbtn{border:1px solid var(--border);background:var(--w);border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--t2)}
+.pgbtn:hover{border-color:var(--red);color:var(--red)}
+.pgbtn.cur{background:var(--red);color:#fff;border-color:var(--red)}
+.pgbtn:disabled{opacity:.4;cursor:not-allowed}
+.pginfo{font-size:12px;color:var(--t3);margin-left:6px}
+.nb-checkbox{width:15px;height:15px;cursor:pointer;accent-color:var(--red)}
+.batch-bar{display:none;align-items:center;gap:10px;padding:8px 14px;background:#fff7e6;border:1px solid #ffd591;border-radius:8px;margin-bottom:10px}
+.empty{padding:40px;text-align:center;color:var(--t3);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- 顶栏 -->
+<div class="hd">
+  <div class="hd-logo"><div class="hd-dot"></div>买手运营工作台</div>
+  <div class="hd-right">
+    <span class="demo-badge">🎭 演示版 · 数据已脱敏</span>
+    <span class="hd-user">🙋 睿兰 运营</span>
+    <span class="hd-time" id="clock"></span>
+    <button class="rbtn" onclick="alert('演示版不支持刷新，数据为模拟数据')"><span>🔄</span> 刷新</button>
+  </div>
+</div>
+
+<!-- 导航 -->
+<div class="nav">
+  <div class="ntab active" onclick="switchTab('overview')">📊 概览</div>
+  <div class="ntab" onclick="switchTab('schedule')">📅 直播排期</div>
+  <div class="ntab" onclick="switchTab('notes')">📝 笔记监控</div>
+  <div class="ntab" onclick="switchTab('performance')">🎯 业绩进度</div>
+</div>
+
+<div class="pg">
+
+<!-- ── 概览 ── -->
+<div class="sec active" id="sec-overview">
+  <div class="krow">
+    <div class="kpi"><div class="klb">本双月排期场次</div><div class="kval">66</div><div class="ksub">运营创建场次</div></div>
+    <div class="kpi"><div class="klb">业绩达成</div><div class="kval red">7590万</div><div class="ksub">本双月DGMV剔刷</div></div>
+    <div class="kpi"><div class="klb">目标完成率</div><div class="kval orange">19.4%</div><div class="ksub">目标 3.92亿</div></div>
+    <div class="kpi"><div class="klb">时间进度</div><div class="kval">29%</div><div class="ksub">今天 2026-05-18</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hd"><div class="card-title">📈 本双月业绩达成进度</div></div>
+    <div class="prow">
+      <div class="pitem"><div class="plb"><span class="pname">📊 排期GMV完成</span><span class="ppct">23%</span></div><div class="pbg"><div class="pfill" style="width:23%;background:#ff7875"></div></div><div class="pnums"><span>已达 <b>9126万</b></span><span>目标 <b>39200万</b></span></div></div>
+      <div class="pitem"><div class="plb"><span class="pname">📅 场次状态</span><span class="ppct">38 场已完成</span></div><div class="pbg"><div class="pfill" style="width:58%;background:#00b96b"></div></div><div class="pnums"><span>进行中 <b>4</b></span><span>共 <b>66</b> 场</span></div></div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card"><div class="chart-title">买手本双月场次分布</div><div class="chart-wrap"><canvas id="chartBuyer"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">GMV目标 Top 买手</div><div class="chart-wrap"><canvas id="chartGmv"></canvas></div></div>
+  </div>
+
+  <div class="lists-row">
+    <div class="list-card">
+      <div class="list-title">🏆 本双月 DGMV Top 买手</div>
+      <div id="topDgmv"></div>
+    </div>
+    <div class="list-card">
+      <div class="list-title">🎯 目标完成率 Top 买手</div>
+      <div id="topRate"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 直播排期 ── -->
+<div class="sec" id="sec-schedule">
+  <div class="fbar">
+    <label>买手</label><input type="text" id="schedSearch" placeholder="搜索昵称…" oninput="renderSched()">
+    <label>状态</label>
+    <select id="schedStatus" onchange="renderSched()">
+      <option value="">全部</option><option value="待直播">待直播</option><option value="已直播">已直播</option>
+    </select>
+    <label>赛道</label>
+    <select id="schedTrack" onchange="renderSched()">
+      <option value="">全部</option><option value="跃迁">跃迁</option><option value="保级">保级</option><option value="降级">降级</option><option value="召回">召回</option><option value="纯新">纯新</option>
+    </select>
+  </div>
+  <div class="twrap">
+    <div class="thead2"><span class="ttitle">直播排期（运营创建·本双月）</span><span class="ttotal" id="schedTotal">共 66 场</span></div>
+    <div id="schedTable"></div>
+    <div class="pagi" id="schedPagi"></div>
+  </div>
+</div>
+
+<!-- ── 笔记监控 ── -->
+<div class="sec" id="sec-notes">
+  <div class="fbar">
+    <label>买手</label>
+    <select id="notesBuyer" onchange="renderNotes()"><option value="">全部买手</option></select>
+    <label>时间范围</label>
+    <select id="notesDays" onchange="renderNotes()">
+      <option value="7">近7天</option><option value="14" selected>近14天</option><option value="30">近30天</option>
+    </select>
+    <button class="btn btn-sm btn-out" onclick="renderNotes()">🔄 刷新</button>
+    <span style="margin-left:auto;font-size:13px;color:var(--t3)" id="noteCount">—</span>
+  </div>
+  <div class="batch-bar" id="noteBatchBar">
+    <span style="font-size:13px;color:#d46b08" id="noteBatchCount">已选 0 条笔记</span>
+    <button class="btn btn-sm" style="background:#fa8c16;color:#fff;border:none" onclick="showBatchModal()">🚀 批量投流（复制ID）</button>
+    <button class="btn btn-out btn-sm" onclick="clearNotesSel()">清空</button>
+  </div>
+  <div class="twrap">
+    <div id="notesTable"></div>
+  </div>
+</div>
+
+<!-- ── 业绩进度 ── -->
+<div class="sec" id="sec-performance">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hd">
+      <div class="card-title">🎯 业绩达成概览</div>
+      <a href="#" onclick="alert('演示版不支持跳转')" class="btn btn-out btn-sm">在苍穹查看完整报表 ↗</a>
+    </div>
+    <div id="perfOverview"></div>
+  </div>
+  <div class="twrap">
+    <div class="thead2"><span class="ttitle">买手明细（DGMV排名）</span><span class="ttotal" id="perfTotal">共 10 位买手</span></div>
+    <div id="perfTable"></div>
+  </div>
+</div>
+
+</div><!-- /pg -->
+
+<script>
+// ── Mock 数据 ──────────────────────────────────────────────────────────
+var BUYERS = [
+  {name:'林栎大表姐', industry:'文玩玉翠'},
+  {name:'珠宝兄弟嘉骏', industry:'珠宝饰品'},
+  {name:'薛佳凝', industry:'美护服饰'},
+  {name:'Winnie Tang', industry:'轻奢配件'},
+  {name:'蘑菇妈妈呀', industry:'母婴亲子'},
+  {name:'茹潇上观', industry:'国风文玩'},
+  {name:'新一姑娘', industry:'生活方式'},
+  {name:'梓淋Cheryl', industry:'美护彩妆'},
+  {name:'珠宝兄弟嘉骐', industry:'珠宝饰品'},
+  {name:'阿雅文玩珠宝', industry:'文玩珠宝'},
+];
+var TRACKS = ['跃迁','跃迁','保级','保级','保级','降级','召回','纯新'];
+var STATUSES = ['待直播','待直播','已直播','已直播','已直播'];
+var NOTE_TITLES = [
+  '珠宝专场！我要让你爱上玩翠','限时秒杀·和田玉精品大赏','新中式首饰 × 国风直播间',
+  '618提前抢！珠宝价格全年最低','高端翡翠鉴赏·老坑冰种专拍','925银 × 珍珠系列开箱直播',
+  '跨境轻奢配饰一网打尽','美妆护肤大促·睿兰专属折扣','母婴好物精选直播','生活方式好物分享会',
+  '古法金 × 新中式婚嫁套装','超高颜值彩宝新品首发','绿碧玺 × 葡萄石夏日新品',
+];
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randFloat(min, max, dec) { return parseFloat((Math.random() * (max - min) + min).toFixed(dec||1)); }
+function fmtW(n) { return (n/10000).toFixed(0)+'万'; }
+function fmtNum(n) { if(n>=10000) return (n/10000).toFixed(1)+'万'; return n.toLocaleString(); }
+
+// 生成排期数据
+var SCHED_DATA = [];
+for(var i=0;i<66;i++){
+  var b = BUYERS[i % BUYERS.length];
+  var daysAgo = rand(-20, 35);
+  var d = new Date(Date.now() - daysAgo*86400000);
+  var isPast = daysAgo > 0;
+  var status = isPast ? '已直播' : '待直播';
+  var gmv = rand(20,300)*10000;
+  var dgmv = isPast ? rand(0, gmv) : 0;
+  var invested = isPast ? (Math.random()>0.35) : (Math.random()>0.7);
+  SCHED_DATA.push({
+    id: 'plan_'+i,
+    name: b.name,
+    industry: b.industry,
+    date: d.toLocaleDateString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),
+    status: status,
+    track: TRACKS[i % TRACKS.length],
+    gmv: gmv,
+    dgmv: dgmv,
+    invested: invested,
+    exposure: invested ? rand(50000,2000000) : 0,
+    hostId: 'uid_'+rand(100000,999999).toString(16),
+  });
+}
+
+// 生成笔记数据
+var NOTES_DATA = [];
+for(var j=0;j<45;j++){
+  var b2 = BUYERS[j % BUYERS.length];
+  var dAgo = rand(1,28);
+  var liveD = new Date(Date.now() - rand(0,10)*86400000);
+  var createD = new Date(Date.now() - (dAgo+2)*86400000);
+  var uv = rand(200, 12000);
+  var fanUv = Math.floor(uv * randFloat(0.3,0.8));
+  var pv = uv * rand(2,6);
+  var hasInvest = Math.random()>0.45;
+  var quota = hasInvest ? rand(500000, 5000000) : 0;
+  var used = hasInvest ? Math.floor(quota * randFloat(0.1,0.95)) : 0;
+  NOTES_DATA.push({
+    cid: 'note_'+rand(100000000,999999999).toString(16),
+    buyer: b2.name,
+    title: NOTE_TITLES[j % NOTE_TITLES.length],
+    createDate: createD.toISOString().slice(0,10),
+    liveDate: liveD.toISOString().slice(0,10),
+    uv: uv, fanUv: fanUv, pv: pv,
+    hasInvest: hasInvest,
+    investCount: hasInvest ? rand(1,12) : 0,
+    quota: quota, used: used,
+    progress: quota ? used/quota : 0,
+  });
+}
+NOTES_DATA.sort(function(a,b){return b.uv-a.uv;});
+
+// ── 时钟 ──
+function updateClock(){
+  var now=new Date();
+  document.getElementById('clock').textContent=now.toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit'})+' '+now.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+}
+updateClock(); setInterval(updateClock,30000);
+
+// ── Tab 切换 ──
+function switchTab(name){
+  document.querySelectorAll('.ntab').forEach(function(t,i){t.classList.toggle('active',['overview','schedule','notes','performance'][i]===name);});
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('sec-'+name).classList.add('active');
+}
+
+// ── 进度条颜色 ──
+function barColor(p){return p>=80?'#00b96b':p>=50?'#fa8c16':'#ff7875';}
+function pct(a,b){return b?Math.min(100,Math.round(a/b*100)):0;}
+
+// ── 概览 ──
+function renderOverview(){
+  // 柱状图：买手场次
+  var buyerCounts={};
+  SCHED_DATA.forEach(function(r){buyerCounts[r.name]=(buyerCounts[r.name]||0)+1;});
+  var sorted=Object.keys(buyerCounts).map(function(n){return{name:n,cnt:buyerCounts[n]};}).sort(function(a,b){return b.cnt-a.cnt;}).slice(0,8);
+  drawBarChart('chartBuyer', sorted.map(function(x){return x.name;}), sorted.map(function(x){return x.cnt;}), '#ff2442');
+
+  // GMV Top
+  var gmvTop=BUYERS.map(function(b){
+    var rows=SCHED_DATA.filter(function(r){return r.name===b.name;});
+    return{name:b.name,gmv:rows.reduce(function(s,r){return s+r.gmv;},0)};
+  }).sort(function(a,b){return b.gmv-a.gmv;}).slice(0,6);
+  drawBarChart('chartGmv', gmvTop.map(function(x){return x.name;}), gmvTop.map(function(x){return x.gmv/10000;}), '#1677ff');
+
+  // DGMV Top
+  var dgmvTop=BUYERS.map(function(b){
+    var rows=SCHED_DATA.filter(function(r){return r.name===b.name;});
+    return{name:b.name,dgmv:rows.reduce(function(s,r){return s+r.dgmv;},0)};
+  }).sort(function(a,b){return b.dgmv-a.dgmv;});
+  var html='';
+  dgmvTop.forEach(function(x,i){
+    html+='<div class="li"><div class="li-rank '+(i<3?'top':'')+'">'+String(i+1)+'</div><div class="li-name">'+x.name+'</div><div><div class="li-val">'+fmtW(x.dgmv)+'</div><div class="li-sub">DGMV</div></div></div>';
+  });
+  document.getElementById('topDgmv').innerHTML=html;
+
+  // 完成率 Top
+  var rateTop=BUYERS.map(function(b){
+    var rows=SCHED_DATA.filter(function(r){return r.name===b.name;});
+    var g=rows.reduce(function(s,r){return s+r.gmv;},0);
+    var d=rows.reduce(function(s,r){return s+r.dgmv;},0);
+    return{name:b.name,rate:g?pct(d,g):0};
+  }).sort(function(a,b){return b.rate-a.rate;});
+  var html2='';
+  rateTop.forEach(function(x,i){
+    html2+='<div class="li"><div class="li-rank '+(i<3?'top':'')+'">'+String(i+1)+'</div><div class="li-name">'+x.name+'</div><div><div class="li-val">'+x.rate+'%</div><div class="li-sub">完成率</div></div></div>';
+  });
+  document.getElementById('topRate').innerHTML=html2;
+}
+
+function drawBarChart(id, labels, values, color){
+  var canvas=document.getElementById(id);
+  if(!canvas)return;
+  var ctx=canvas.getContext('2d');
+  var W=canvas.parentElement.clientWidth||400, H=200;
+  canvas.width=W; canvas.height=H;
+  ctx.clearRect(0,0,W,H);
+  var n=labels.length, pad=10, labelH=36, top=10;
+  var barW=Math.floor((W-pad*2)/n*0.6), gap=Math.floor((W-pad*2)/n);
+  var maxV=Math.max.apply(null,values)||1;
+  var chartH=H-labelH-top;
+  values.forEach(function(v,i){
+    var x=pad+i*gap+Math.floor((gap-barW)/2);
+    var h=Math.max(4,Math.floor(v/maxV*chartH));
+    var y=top+chartH-h;
+    ctx.fillStyle=color+'22';
+    ctx.beginPath(); ctx.roundRect(x,top,barW,chartH,4); ctx.fill();
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.roundRect(x,y,barW,h,4); ctx.fill();
+    // value label
+    ctx.fillStyle='#333'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+    var vStr=values===values&&typeof v==='number'&&v>=10000?(v/10000).toFixed(0)+'w':v+'';
+    ctx.fillText(vStr, x+barW/2, y-3);
+    // name label
+    ctx.fillStyle='#888'; ctx.font='10px sans-serif';
+    var shortName=labels[i].length>4?labels[i].slice(0,4)+'…':labels[i];
+    ctx.fillText(shortName, x+barW/2, H-6);
+  });
+}
+
+// ── 排期 ──
+var schedPage=1, schedPS=10;
+function renderSched(){
+  schedPage=1; renderSchedTable();
+}
+function renderSchedTable(){
+  var q=(document.getElementById('schedSearch').value||'').trim().toLowerCase();
+  var st=document.getElementById('schedStatus').value;
+  var tr=document.getElementById('schedTrack').value;
+  var list=SCHED_DATA.filter(function(r){
+    return (!q||r.name.toLowerCase().indexOf(q)>-1) && (!st||r.status===st) && (!tr||r.track===tr);
+  });
+  document.getElementById('schedTotal').textContent='共 '+list.length+' 场';
+  var total=Math.ceil(list.length/schedPS);
+  var slice=list.slice((schedPage-1)*schedPS, schedPage*schedPS);
+  var rows=slice.map(function(r){
+    var p=pct(r.dgmv,r.gmv);
+    var statusBadge=r.status==='待直播'?'<span class="badge badge-blue">待直播</span>':'<span class="badge badge-gray">已直播</span>';
+    var trackColor={跃迁:'badge-red',保级:'badge-green',降级:'badge-orange',召回:'badge-purple',纯新:'badge-blue'}[r.track]||'badge-gray';
+    var investBadge=r.invested
+      ?'<span class="invest-badge invest-yes">✓ 已投流</span><br><span style="font-size:11px;color:#888">曝光 '+fmtNum(r.exposure)+'</span>'
+      :'<span class="invest-badge invest-no">未投流</span>';
+    return '<tr><td><div class="buyer-cell"><div class="avatar">🎙</div><div><div class="bname">'+r.name+'</div><div class="bind">'+r.industry+'</div></div></div></td>'+
+      '<td>'+r.date+'</td>'+
+      '<td>'+statusBadge+'</td>'+
+      '<td><span class="badge '+trackColor+'">'+r.track+'</span></td>'+
+      '<td>'+fmtW(r.gmv)+'</td>'+
+      '<td><div class="bwrap"><div class="mbar"><div class="mfill" style="width:'+p+'%;background:'+barColor(p)+'"></div></div><span class="bpct">'+p+'%</span></div></td>'+
+      '<td>'+investBadge+'</td>'+
+      '<td><button class="btn btn-sm btn-il" onclick="showLiveModal(\''+r.name+'\',\''+r.hostId+'\')">直播投流</button></td>'+
+      '</tr>';
+  }).join('');
+  document.getElementById('schedTable').innerHTML='<table><thead><tr><th>买手</th><th>开播时间</th><th>状态</th><th>赛道</th><th>目标GMV</th><th>完成率</th><th>投流状态</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  // 分页
+  var pagiHtml='<button class="pgbtn" '+(schedPage<=1?'disabled':'')+' onclick="schedPage--;renderSchedTable()">‹</button>';
+  for(var i=Math.max(1,schedPage-2);i<=Math.min(total,schedPage+2);i++){
+    pagiHtml+='<button class="pgbtn '+(i===schedPage?'cur':'')+'" onclick="schedPage='+i+';renderSchedTable()">'+i+'</button>';
+  }
+  pagiHtml+='<button class="pgbtn" '+(schedPage>=total?'disabled':'')+' onclick="schedPage++;renderSchedTable()">›</button>';
+  pagiHtml+='<span class="pginfo">'+schedPage+'/'+total+'页</span>';
+  document.getElementById('schedPagi').innerHTML=pagiHtml;
+}
+
+function showLiveModal(name, hostId){
+  var m=document.createElement('div');
+  m.className='modal-overlay';
+  m.innerHTML='<div class="modal-box">'+
+    '<div style="font-size:17px;font-weight:700;margin-bottom:6px">🚀 直播投流 — '+name+'</div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:12px">复制主播 ID 后前往曙光投流平台填入</div>'+
+    '<div style="display:flex;align-items:center;gap:8px;background:#f8f9fa;border-radius:8px;padding:10px 14px;margin-bottom:14px">'+
+      '<span style="font-family:monospace;font-size:14px;flex:1">'+hostId+'</span>'+
+      '<button id="copyBtn" class="btn btn-sm" style="background:#ff2442;color:#fff;border:none" onclick="navigator.clipboard.writeText(\''+hostId+'\').then(function(){document.getElementById(\'copyBtn\').textContent=\'✓ 已复制\'})">复制</button>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn" style="flex:1;padding:10px;background:#ff2442;color:#fff;border:none;border-radius:8px;cursor:pointer" onclick="alert(\'演示版不支持跳转曙光\')">前往曙光投流 ↗</button>'+
+      '<button class="btn" style="flex:1;padding:10px;background:#f5f5f5;color:#555;border:none;border-radius:8px;cursor:pointer" onclick="this.closest(\'.modal-overlay\').remove()">关闭</button>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+}
+
+// ── 笔记监控 ──
+var selectedNotes=new Set();
+function initNotesBuyer(){
+  var sel=document.getElementById('notesBuyer');
+  BUYERS.forEach(function(b){var o=document.createElement('option');o.value=b.name;o.textContent=b.name;sel.appendChild(o);});
+}
+function renderNotes(){
+  var buyer=document.getElementById('notesBuyer').value;
+  var list=NOTES_DATA.filter(function(r){return !buyer||r.buyer===buyer;});
+  document.getElementById('noteCount').textContent='共 '+list.length+' 条预约笔记';
+  selectedNotes.clear();
+  document.getElementById('noteBatchBar').style.display='none';
+  var html='<table><thead><tr>'+
+    '<th style="width:32px"><input type="checkbox" class="nb-checkbox" onchange="toggleAllNotes(this)" title="全选"></th>'+
+    '<th>买手</th><th>预约标题</th><th>预告创建日</th><th>直播日期</th>'+
+    '<th style="text-align:right">预约UV</th><th style="text-align:right">粉丝UV</th><th style="text-align:right">曝光PV</th>'+
+    '<th>投流记录</th><th style="text-align:center">操作</th>'+
+  '</tr></thead><tbody>';
+  list.forEach(function(r,i){
+    var bg=i%2===0?'#fff':'#fafafa';
+    var investHtml=r.hasInvest
+      ?'<span class="note-invest-info">已投<b style="margin:0 2px">'+r.investCount+'</b>次 · 目标<b style="margin:0 2px">'+fmtNum(r.quota)+'</b> · 已曝<b style="margin:0 2px">'+fmtNum(r.used)+'</b> · 完成度<b style="margin:0 2px">'+Math.round(r.progress*100)+'%</b></span>'
+      :'<span style="color:#ccc;font-size:12px">暂无投流</span>';
+    var shortId=r.cid.slice(-8);
+    html+='<tr data-cid="'+r.cid+'" style="background:'+bg+'">'+
+      '<td style="text-align:center"><input class="nb-checkbox" type="checkbox" data-cid="'+r.cid+'" onchange="toggleNote(this)"></td>'+
+      '<td style="font-weight:600;white-space:nowrap">'+r.buyer+'</td>'+
+      '<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+r.title+' ('+r.cid+')">'+r.title+'<span style="color:#bbb;font-size:10px;margin-left:4px">#'+shortId+'</span></td>'+
+      '<td style="white-space:nowrap;color:#888">'+r.createDate+'</td>'+
+      '<td style="white-space:nowrap;color:#888">'+r.liveDate+'</td>'+
+      '<td style="text-align:right;font-weight:700;color:#e84">'+r.uv.toLocaleString()+'</td>'+
+      '<td style="text-align:right;color:#555">'+r.fanUv.toLocaleString()+'</td>'+
+      '<td style="text-align:right;color:#555">'+r.pv.toLocaleString()+'</td>'+
+      '<td style="white-space:nowrap">'+investHtml+'</td>'+
+      '<td style="text-align:center"><button class="btn btn-in btn-sm" style="font-size:11px" onclick="showNoteModal(\''+r.cid+'\',\''+r.buyer+'\')">🚀 投流</button></td>'+
+    '</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('notesTable').innerHTML=html;
+}
+function toggleNote(cb){
+  var cid=cb.dataset.cid;
+  if(cb.checked) selectedNotes.add(cid); else selectedNotes.delete(cid);
+  var n=selectedNotes.size;
+  document.getElementById('noteBatchBar').style.display=n>0?'flex':'none';
+  document.getElementById('noteBatchCount').textContent='已选 '+n+' 条笔记';
+}
+function toggleAllNotes(cb){
+  document.querySelectorAll('#notesTable input.nb-checkbox[data-cid]').forEach(function(c){c.checked=cb.checked;toggleNote(c);});
+}
+function clearNotesSel(){
+  selectedNotes.clear();
+  document.querySelectorAll('#notesTable input.nb-checkbox').forEach(function(c){c.checked=false;});
+  document.getElementById('noteBatchBar').style.display='none';
+}
+function showNoteModal(cid, buyer){
+  var m=document.createElement('div');
+  m.className='modal-overlay';
+  m.innerHTML='<div class="modal-box">'+
+    '<div style="font-size:17px;font-weight:700;margin-bottom:6px">🚀 笔记投流 — '+buyer+'</div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:12px">复制笔记 ID 后前往鹰眼投流平台填入</div>'+
+    '<div style="display:flex;align-items:center;gap:8px;background:#f8f9fa;border-radius:8px;padding:10px 14px;margin-bottom:14px">'+
+      '<span style="font-family:monospace;font-size:13px;flex:1;word-break:break-all">'+cid+'</span>'+
+      '<button id="noteCopyBtn" class="btn btn-sm" style="background:#1677ff;color:#fff;border:none" onclick="navigator.clipboard.writeText(\''+cid+'\').then(function(){document.getElementById(\'noteCopyBtn\').textContent=\'✓ 已复制\'})">复制</button>'+
+    '</div>'+
+    '<div style="display:flex;gap:10px">'+
+      '<button class="btn" style="flex:1;padding:10px;background:#1677ff;color:#fff;border:none;border-radius:8px;cursor:pointer" onclick="alert(\'演示版不支持跳转鹰眼\')">前往鹰眼投流 ↗</button>'+
+      '<button class="btn" style="flex:1;padding:10px;background:#f5f5f5;color:#555;border:none;border-radius:8px;cursor:pointer" onclick="this.closest(\'.modal-overlay\').remove()">关闭</button>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+}
+function showBatchModal(){
+  var ids=Array.from(selectedNotes);
+  var m=document.createElement('div');
+  m.className='modal-overlay';
+  m.innerHTML='<div class="modal-box">'+
+    '<div style="font-size:17px;font-weight:700;margin-bottom:6px">🚀 批量笔记投流</div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:12px">共选 '+ids.length+' 条笔记，复制后填入鹰眼</div>'+
+    '<textarea id="batchIds" readonly style="width:100%;height:'+(Math.min(ids.length,10)*24+20)+'px;font-family:monospace;font-size:13px;border:1px solid #e0e0e0;border-radius:8px;padding:10px;resize:vertical;box-sizing:border-box;background:#f8f9fa">'+ids.join('\n')+'</textarea>'+
+    '<div style="display:flex;gap:10px;margin-top:14px">'+
+      '<button id="batchCopyBtn" style="flex:1;padding:10px;background:#fa8c16;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600" onclick="navigator.clipboard.writeText(document.getElementById(\'batchIds\').value).then(function(){document.getElementById(\'batchCopyBtn\').textContent=\'✓ 已复制！\';document.getElementById(\'batchCopyBtn\').style.background=\'#22c55e\'})">📋 一键复制所有 ID</button>'+
+      '<button style="flex:1;padding:10px;background:#f5f5f5;color:#555;border:none;border-radius:8px;font-size:14px;cursor:pointer" onclick="this.closest(\'.modal-overlay\').remove()">关闭</button>'+
+    '</div>'+
+    '<div style="margin-top:10px;text-align:right"><a href="#" onclick="alert(\'演示版不支持跳转\')" style="font-size:12px;color:#1677ff">前往鹰眼投流 ↗</a></div>'+
+  '</div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',function(e){if(e.target===m)m.remove();});
+}
+
+// ── 业绩进度 ──
+function renderPerf(){
+  var goal=392000000;
+  var achieved=75903815;
+  var goalPct=Math.round(achieved/goal*100);
+  var timePct=29;
+  var lyAmt=16296288;
+  var ringRate=365.77;
+  var timeDiff=-8.51;
+
+  document.getElementById('perfOverview').innerHTML=
+    '<div class="perf-krow">'+
+      '<div class="perf-kpi"><div class="perf-klb">🎯 业绩目标</div><div class="perf-kval">39200.00万</div><div class="perf-ksub">考核周期 05/01 - 06/30</div></div>'+
+      '<div class="perf-kpi"><div class="perf-klb">✅ 业绩达成（DGMV剔刷）</div><div class="perf-kval red">7590.38万</div><div class="perf-ksub">完成率 19.4%</div></div>'+
+      '<div class="perf-kpi"><div class="perf-klb">📅 去年同期</div><div class="perf-kval">1629.63万</div><div class="perf-ksub">同比增长 +365.77%</div></div>'+
+    '</div>'+
+    '<div class="pitem"><div class="plb"><span class="pname">DGMV达成进度</span><span class="ppct" style="color:var(--red)">'+goalPct+'%</span></div>'+
+      '<div class="pbg"><div class="pfill" style="width:'+goalPct+'%;background:var(--red)"></div></div>'+
+      '<div class="pnums"><span>已完成 <b>7590.38万</b></span><span>目标 <b>39200万</b></span></div></div>'+
+    '<div class="pitem" style="margin-top:12px"><div class="plb"><span class="pname">⏰ 时间进度</span><span class="ppct">'+timePct+'%</span></div>'+
+      '<div class="pbg"><div class="pfill" style="width:'+timePct+'%;background:#8b5cf6"></div></div>'+
+      '<div class="pnums"><span>今天 2026-05-18</span><span>考核期结束 06-30</span></div></div>'+
+    '<div style="margin-top:12px;padding:10px 14px;background:#fef9f0;border-radius:8px;font-size:13px;color:#92400e">'+
+      '⚠️ 时间进度比：<b style="color:var(--red)">'+timeDiff+'%</b>（业绩进度落后时间进度 8.51%，需加速）</div>'+
+    '<div style="margin-top:10px;text-align:right"><a href="#" onclick="alert(\'演示版不支持跳转\')" style="font-size:13px;color:var(--blue)">查看完整业绩报表 ↗</a></div>';
+
+  // 买手明细
+  var buyers=BUYERS.map(function(b){
+    var rows=SCHED_DATA.filter(function(r){return r.name===b.name;});
+    var g=rows.reduce(function(s,r){return s+r.gmv;},0);
+    var d=rows.reduce(function(s,r){return s+r.dgmv;},0);
+    var cnt=rows.length, done=rows.filter(function(r){return r.status==='已直播';}).length;
+    return{name:b.name,industry:b.industry,dgmv:d,gmv:g,pct:pct(d,g),cnt:cnt,done:done};
+  }).sort(function(a,b){return b.dgmv-a.dgmv;});
+
+  document.getElementById('perfTotal').textContent='共 '+buyers.length+' 位买手';
+  var html='<table><thead><tr><th>#</th><th>买手</th><th>DGMV</th><th>目标GMV</th><th>完成率</th><th>场次</th><th>已完成</th></tr></thead><tbody>';
+  buyers.forEach(function(b,i){
+    var p=b.pct;
+    html+='<tr><td style="color:var(--t3);font-weight:600">'+(i+1)+'</td>'+
+      '<td><div class="buyer-cell"><div class="avatar">🎙</div><div><div class="bname">'+b.name+'</div><div class="bind">'+b.industry+'</div></div></div></td>'+
+      '<td style="font-weight:700;color:var(--red)">'+fmtW(b.dgmv)+'</td>'+
+      '<td>'+fmtW(b.gmv)+'</td>'+
+      '<td><div class="bwrap"><div class="mbar"><div class="mfill" style="width:'+p+'%;background:'+barColor(p)+'"></div></div><span class="bpct">'+p+'%</span></div></td>'+
+      '<td>'+b.cnt+'场</td>'+
+      '<td>'+b.done+'场</td>'+
+    '</tr>';
+  });
+  html+='</tbody></table>';
+  document.getElementById('perfTable').innerHTML=html;
+}
+
+// ── 初始化 ──
+renderOverview();
+renderSchedTable();
+initNotesBuyer();
+renderNotes();
+renderPerf();
+</script>
+</body>
+</html>
