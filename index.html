@@ -128,9 +128,10 @@ tr:hover td{background:#fafafa}
 </div>
 
 <!-- 导航 -->
-<div class="nav">
+<div class="nav" style="overflow-x:auto">
   <div class="ntab active" onclick="switchTab('overview')">📊 概览</div>
   <div class="ntab" onclick="switchTab('schedule')">📅 直播排期</div>
+  <div class="ntab" onclick="switchTab('entry')">✏️ 排期录入</div>
   <div class="ntab" onclick="switchTab('notes')">📝 笔记监控</div>
   <div class="ntab" onclick="switchTab('performance')">🎯 业绩进度</div>
 </div>
@@ -189,6 +190,47 @@ tr:hover td{background:#fafafa}
     <div id="schedTable"></div>
     <div class="pagi" id="schedPagi"></div>
   </div>
+</div>
+
+<!-- ── 排期录入 ── -->
+<div class="sec" id="sec-entry">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hd">
+      <div class="card-title">✏️ 批量排期录入</div>
+      <div style="font-size:12px;color:var(--t3)">输入模糊文字，自动解析 → 一键提交苍穹</div>
+    </div>
+    <div style="font-size:12px;color:var(--t3);margin-bottom:12px;line-height:2.2">
+      格式：<code style="background:#f5f5f7;padding:1px 7px;border-radius:4px;color:var(--red)">买手名 日期 GMV 商品数</code>（商品数可省略）<br>
+      支持：<code style="background:#f5f5f7;padding:1px 7px;border-radius:4px;color:var(--red)">薛佳凝 5.27 500w 100</code>&nbsp;&nbsp;
+            <code style="background:#f5f5f7;padding:1px 7px;border-radius:4px;color:var(--red)">林栎大表姐 6.1 300万</code>&nbsp;&nbsp;
+            <code style="background:#f5f5f7;padding:1px 7px;border-radius:4px;color:var(--red)">Winnie Tang 2026-06-15 200w 80</code>
+    </div>
+    <textarea id="demoEntryInput" style="width:100%;min-height:120px;border:1.5px solid var(--border);border-radius:var(--rs);padding:12px 14px;font-size:13px;font-family:'PingFang SC',monospace;line-height:1.9;resize:vertical;outline:none;box-sizing:border-box;transition:border-color .2s" placeholder="薛佳凝 5.27 500w 100&#10;林栎大表姐 6.1 300万&#10;Winnie Tang 6.10 150w 60&#10;珠宝兄弟嘉骏 5.30 100万" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--border)'">薛佳凝 5.27 500w 100
+林栎大表姐 6.1 300万
+Winnie Tang 6.10 150w 60
+珠宝兄弟嘉骏 5.30 100万</textarea>
+    <div style="display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-red" onclick="demoParseEntry()">🔍 解析</button>
+      <button class="btn" id="demoSubmitBtn" style="display:none;background:var(--green);color:#fff" onclick="demoSubmitEntry()">🚀 一键提交</button>
+      <button class="btn btn-out" id="demoClearBtn" style="display:none" onclick="demoClearEntry()">清空</button>
+      <span id="demoEntryCount" style="font-size:13px;color:var(--t3)"></span>
+    </div>
+  </div>
+
+  <!-- 解析预览 -->
+  <div id="demoEntryPreview" style="display:none">
+    <div class="twrap">
+      <div class="thead2"><span class="ttitle">解析结果预览（可检查后再提交）</span><span class="ttotal" id="demoEntryTotal"></span></div>
+      <div id="demoEntryTable"></div>
+    </div>
+  </div>
+
+  <!-- 提交进度（演示） -->
+  <div id="demoEntryProgress" style="display:none;align-items:center;gap:10px;padding:12px 16px;background:#e6f4ff;border:1px solid #91caff;border-radius:var(--rs);margin-top:12px;font-size:13px;color:var(--blue)">
+    <div class="spin" style="width:20px;height:20px;border-width:2px;border-top-color:var(--blue);border-color:#c0dfff;animation:spin .8s linear infinite"></div>
+    <span id="demoEntryProgressText">提交中…</span>
+  </div>
+  <div id="demoEntryResult" style="margin-top:12px;font-size:13px;line-height:2.2"></div>
 </div>
 
 <!-- ── 笔记监控 ── -->
@@ -321,7 +363,8 @@ updateClock(); setInterval(updateClock,30000);
 
 // ── Tab 切换 ──
 function switchTab(name){
-  document.querySelectorAll('.ntab').forEach(function(t,i){t.classList.toggle('active',['overview','schedule','notes','performance'][i]===name);});
+  var tabs=['overview','schedule','entry','notes','performance'];
+  document.querySelectorAll('.ntab').forEach(function(t,i){t.classList.toggle('active',tabs[i]===name);});
   document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('active');});
   document.getElementById('sec-'+name).classList.add('active');
 }
@@ -611,6 +654,175 @@ renderSchedTable();
 initNotesBuyer();
 renderNotes();
 renderPerf();
+
+// ════════════════════════════════════════════
+//  排期录入（演示版 — 全部模拟，不调真实API）
+// ════════════════════════════════════════════
+var DEMO_BUYER_MAP = {
+  '林栎大表姐':   '616ebdcb000000000201df4b',
+  '珠宝兄弟嘉骏': '5d3c6bd90000000011023a26',
+  '薛佳凝':       '5bc614ebfd49670001450bfe',
+  'Winnie Tang':  '5b41b47111be103416daea65',
+  '蘑菇妈妈呀':   '5f9c131700000000010066c4',
+  '阿雅文玩珠宝': '64e6f8570000000001011a62',
+  '梓淋Cheryl':   '55a25030b7ba2215ba75dea8',
+  '茹潇上观':     '591d5b3f82ec397ce7184f3e',
+};
+
+function demoParseLine(line) {
+  line = line.trim(); if (!line) return null;
+  var t = line.split(/\s+/).filter(Boolean);
+  if (t.length < 2) return { raw: line, error: '字段不足' };
+  var i = t.length - 1, cnt = 0, gmv = 0, dateLabel = '', inputName = '';
+
+  // 商品数（纯数字且前一个是GMV）
+  if (i >= 1 && /^\d+$/.test(t[i]) && /[wW万]$/.test(t[i-1])) { cnt = parseInt(t[i]); i--; }
+  // GMV
+  if (i >= 1) {
+    var gm = t[i].match(/^([\d.]+)\s*[wW万]$/);
+    if (gm) { gmv = parseFloat(gm[1]) * 10000; i--; }
+    else { var gn = t[i].match(/^[\d.]+$/); if (gn) { var v=parseFloat(gn[1]); gmv=(v>99999?v:v*10000); i--; } }
+  }
+  // 日期
+  var dm = null, ds = '';
+  if (i >= 1) {
+    var raw = t[i];
+    dm = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/) || raw.match(/^(\d{1,2})[.\-\/](\d{1,2})$/);
+    if (dm) { ds = (dm[2]||dm[1]) + '月' + (dm[3]||dm[2]) + '日'; i--; }
+    else return { raw: line, error: '日期无法识别: ' + raw };
+  }
+  inputName = t.slice(0, i+1).join(' ');
+  if (!inputName) return { raw: line, error: '未识别出买手名' };
+
+  // 匹配买手
+  var uid = DEMO_BUYER_MAP[inputName], fuzzy = false, matchedName = inputName;
+  if (!uid) {
+    Object.keys(DEMO_BUYER_MAP).forEach(function(k) {
+      if (!uid && (k.indexOf(inputName) !== -1 || inputName.indexOf(k) !== -1)) {
+        uid = DEMO_BUYER_MAP[k]; matchedName = k; fuzzy = true;
+      }
+    });
+  }
+  return {
+    raw: line, inputName: inputName,
+    buyerName: matchedName, buyerUid: uid || '', fuzzy: fuzzy,
+    dateLabel: ds, gmv: gmv,
+    gmvLabel: gmv ? (gmv/10000).toFixed(0) + '万' : '?',
+    productCount: cnt,
+    error: !uid ? ('未匹配到买手: ' + inputName) : (gmv === 0 ? 'GMV 为 0，请检查' : '')
+  };
+}
+
+function demoParseEntry() {
+  var raw = (document.getElementById('demoEntryInput').value || '').trim();
+  if (!raw) { alert('请先输入排期信息'); return; }
+  var lines = raw.split('\n').filter(function(l){ return l.trim(); });
+  var rows = [], errCnt = 0;
+  lines.forEach(function(l) {
+    var r = demoParseLine(l);
+    if (r) { rows.push(r); if (r.error || !r.buyerUid) errCnt++; }
+  });
+  window._demoRows = rows;
+
+  // 渲染预览
+  var prev = document.getElementById('demoEntryPreview');
+  var okRows = rows.filter(function(r){ return r.buyerUid && r.gmv > 0; });
+  document.getElementById('demoEntryTotal').textContent = '共 ' + rows.length + ' 条' + (errCnt ? '（⚠️ '+errCnt+' 条有误）' : '');
+  document.getElementById('demoEntryCount').textContent = '共 ' + rows.length + ' 条' + (errCnt ? '，'+errCnt+' 条有误' : '，全部就绪 ✅');
+  document.getElementById('demoSubmitBtn').style.display = okRows.length ? 'inline-block' : 'none';
+  document.getElementById('demoClearBtn').style.display = 'inline-block';
+
+  var html = '<table><thead><tr><th>#</th><th>买手</th><th>UID</th><th>开播时间</th><th>目标GMV</th><th>商品数</th><th>状态</th></tr></thead><tbody>';
+  rows.forEach(function(r, i) {
+    var hasErr = !r.buyerUid || r.gmv === 0;
+    var status = hasErr
+      ? '<span style="background:#fff1f0;color:#f5222d;border:1px solid #ffa39e;border-radius:4px;padding:2px 8px;font-size:11px">❌ ' + r.error + '</span>'
+      : r.fuzzy
+        ? '<span style="background:#fff7e6;color:#d48806;border:1px solid #ffd591;border-radius:4px;padding:2px 8px;font-size:11px">⚠️ 模糊→' + r.buyerName + '</span>'
+        : '<span style="background:#f6ffed;color:#389e0d;border:1px solid #b7eb8f;border-radius:4px;padding:2px 8px;font-size:11px">✅ 就绪</span>';
+    html += '<tr style="background:' + (hasErr ? '#fff8f8' : '#fff') + '">' +
+      '<td>' + (i+1) + '</td>' +
+      '<td><b>' + r.buyerName + '</b></td>' +
+      '<td><code style="font-size:11px;color:#888">' + (r.buyerUid ? r.buyerUid.slice(0,8)+'…' : '—') + '</code></td>' +
+      '<td>' + (r.dateLabel || '?') + ' 20:00</td>' +
+      '<td><b style="color:var(--red)">' + r.gmvLabel + '</b></td>' +
+      '<td>' + (r.productCount || '—') + '</td>' +
+      '<td>' + status + '</td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('demoEntryTable').innerHTML = html;
+  prev.style.display = 'block';
+}
+
+function demoSubmitEntry() {
+  var okRows = (window._demoRows || []).filter(function(r){ return r.buyerUid && r.gmv > 0; });
+  if (!okRows.length) return;
+
+  // 确认弹窗
+  var overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center';
+  var listHtml = okRows.map(function(r){
+    return '&nbsp;&nbsp;• ' + r.buyerName + '&nbsp;' + r.dateLabel + '&nbsp;' + r.gmvLabel + (r.productCount ? '&nbsp;' + r.productCount + '件' : '');
+  }).join('<br>');
+  overlay.innerHTML =
+    '<div style="background:#fff;border-radius:14px;padding:28px 32px;min-width:340px;max-width:460px;box-shadow:0 8px 32px rgba(0,0,0,.18)">' +
+      '<div style="font-size:17px;font-weight:700;margin-bottom:12px">🚀 确认提交排期</div>' +
+      '<div style="font-size:12px;color:#fa8c16;background:#fff7e6;border:1px solid #ffd591;border-radius:8px;padding:8px 12px;margin-bottom:12px">⚠️ 演示版 — 不会真实写入苍穹CRM</div>' +
+      '<div style="font-size:13px;color:#555;line-height:2;margin-bottom:20px">共 <b>' + okRows.length + '</b> 条：<br>' + listHtml + '</div>' +
+      '<div style="display:flex;gap:10px">' +
+        '<button id="demoConfirmBtn" style="flex:1;padding:10px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer">确认提交（演示）</button>' +
+        '<button onclick="this.closest(\'div[style*=position]\').remove()" style="flex:1;padding:10px;background:#f5f7fa;color:#555;border:none;border-radius:8px;font-size:14px;cursor:pointer">取消</button>' +
+      '</div>' +
+    '</div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', function(e){ if(e.target===overlay) overlay.remove(); });
+
+  document.getElementById('demoConfirmBtn').onclick = function() {
+    overlay.remove();
+    demoDoSubmit(okRows);
+  };
+}
+
+function demoDoSubmit(rows) {
+  var prog = document.getElementById('demoEntryProgress');
+  var progTxt = document.getElementById('demoEntryProgressText');
+  var resEl = document.getElementById('demoEntryResult');
+  prog.style.cssText = 'display:flex;align-items:center;gap:10px;padding:12px 16px;background:#e6f4ff;border:1px solid #91caff;border-radius:8px;margin-top:12px;font-size:13px;color:var(--blue)';
+  resEl.innerHTML = '';
+
+  var idx = 0, results = [];
+  function next() {
+    if (idx >= rows.length) {
+      prog.style.display = 'none';
+      var html = '<div style="font-size:14px;font-weight:600;margin-bottom:8px;color:var(--green)">✅ 提交完成（演示）：' + rows.length + ' 条均成功</div>';
+      results.forEach(function(r) {
+        html += '<div style="margin:3px 0;font-size:13px"><span style="color:var(--green)">✅</span> ' +
+          r.buyerName + ' ' + r.dateLabel + ' ' + r.gmvLabel + ' <span style="color:var(--t3);font-size:11px">— planId: mock_' + Math.random().toString(36).slice(2,10) + '</span></div>';
+      });
+      html += '<div style="margin-top:10px;font-size:12px;color:var(--t3)">（演示版：实际工具会写入苍穹CRM，可在「运营创建记录」查看）</div>';
+      resEl.innerHTML = html;
+      return;
+    }
+    var r = rows[idx];
+    progTxt.textContent = '提交中 ' + (idx+1) + '/' + rows.length + ' — ' + r.buyerName + ' ' + r.dateLabel;
+    results.push(r);
+    idx++;
+    setTimeout(next, 700); // 模拟网络延迟
+  }
+  next();
+}
+
+function demoClearEntry() {
+  document.getElementById('demoEntryInput').value = '';
+  document.getElementById('demoEntryPreview').style.display = 'none';
+  document.getElementById('demoSubmitBtn').style.display = 'none';
+  document.getElementById('demoClearBtn').style.display = 'none';
+  document.getElementById('demoEntryCount').textContent = '';
+  document.getElementById('demoEntryProgress').style.display = 'none';
+  document.getElementById('demoEntryResult').innerHTML = '';
+  window._demoRows = [];
+}
 </script>
 </body>
 </html>
